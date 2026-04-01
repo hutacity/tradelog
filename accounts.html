@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TradeLog — Accounts</title>
+<link rel="stylesheet" href="../css/main.css">
+</head>
+<body>
+<div class="app">
+  <nav class="sidebar">
+    <div class="logo">TL<span class="logo-dot">.</span></div>
+    <ul class="nav-links">
+      <li><a href="../index.html" title="Dashboard"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a></li>
+      <li><a href="backtest.html" title="Backtests"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>Backtests</span></a></li>
+      <li><a href="journal.html" title="Live Journal"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg><span>Live Journal</span></a></li>
+      <li><a href="strategies.html" title="Strategies"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span>Strategies</span></a></li>
+      <li><a href="accounts.html" class="active" title="Accounts"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg><span>Accounts</span></a></li>
+    </ul>
+    <div class="sidebar-bottom"><a href="settings.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06-.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span></a></div>
+  </nav>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1>Accounts</h1>
+        <span class="breadcrumb">Live Trading Accounts</span>
+      </div>
+      <div class="topbar-right">
+        <button class="btn-primary" onclick="openModal()">+ Add Account</button>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <div class="account-grid" id="account-grid"></div>
+    </div>
+  </main>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="acc-modal" style="display:none">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="acc-modal-title">Add Account</span>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group mb-16">
+        <label>Account Name *</label>
+        <input type="text" id="a-name" placeholder="e.g. Main Funded, Personal IB">
+      </div>
+      <div class="form-grid form-grid-2 mb-16">
+        <div class="form-group">
+          <label>Broker / Platform</label>
+          <input type="text" id="a-broker" placeholder="Topstep, IBKR, ThinkorSwim...">
+        </div>
+        <div class="form-group">
+          <label>Account Type</label>
+          <select id="a-type">
+            <option value="funded">Funded / Prop</option>
+            <option value="live">Live (Personal)</option>
+            <option value="paper">Paper / Sim</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-grid form-grid-2 mb-16">
+        <div class="form-group">
+          <label>Starting Balance ($)</label>
+          <input type="number" id="a-start" placeholder="50000">
+        </div>
+        <div class="form-group">
+          <label>Current Balance ($)</label>
+          <input type="number" id="a-balance" placeholder="51200">
+        </div>
+      </div>
+      <div class="form-group mb-16">
+        <label>Max Daily Loss ($)</label>
+        <input type="number" id="a-ddlimit" placeholder="1000">
+      </div>
+      <div class="form-group mb-16">
+        <label>Notes</label>
+        <textarea id="a-notes" placeholder="Rules, targets, drawdown limits..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>Color Tag</label>
+        <div style="display:flex;gap:8px;margin-top:4px">
+          ${['#00e5a0','#4d9fff','#a78bfa','#f5a623','#ff4d6d','#6a7a91'].map(c =>
+            `<button onclick="selectColor('${c}')" data-color="${c}" style="width:24px;height:24px;background:${c};border:2px solid transparent;border-radius:50%;cursor:pointer;transition:border-color 0.1s" class="color-btn"></button>`
+          ).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn-primary" onclick="saveAccount()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script src="../js/storage.js"></script>
+<script>
+let editingId = null;
+let selectedColor = '#00e5a0';
+
+document.addEventListener('DOMContentLoaded', renderAccounts);
+
+function selectColor(c) {
+  selectedColor = c;
+  document.querySelectorAll('.color-btn').forEach(b => {
+    b.style.borderColor = b.dataset.color === c ? '#fff' : 'transparent';
+  });
+}
+
+function renderAccounts() {
+  const grid = document.getElementById('account-grid');
+  const accounts = DB.all('accounts');
+  const journal = DB.all('journal').filter(j => j.type === 'trade');
+
+  if (!accounts.length) {
+    grid.innerHTML = '<div class="empty-state"><div class="empty-icon">👤</div><div>No accounts. Add your first trading account.</div></div>';
+    return;
+  }
+
+  grid.innerHTML = accounts.map(a => {
+    const trades = journal.filter(j => j.accountId === a.id);
+    const totalPnl = trades.reduce((s, t) => s + (t.pnl||0), 0);
+    const pnlPct = a.startBalance ? ((a.balance - a.startBalance) / a.startBalance * 100) : 0;
+    const pnlClass = pnlPct >= 0 ? 'positive' : 'negative';
+    const typeLabels = { funded: 'FUNDED', live: 'LIVE', paper: 'PAPER' };
+    const typeBadge = { funded: 'badge-green', live: 'badge-blue', paper: 'badge-gray' };
+
+    return `<div class="account-card">
+      <div class="account-card-header">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:2px">
+            <span style="width:8px;height:8px;background:${a.color||'#00e5a0'};border-radius:50%;display:inline-block"></span>
+            <span class="account-name">${a.name}</span>
+          </div>
+          <div class="account-broker">${a.broker || ''}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+          <span class="badge ${typeBadge[a.type]||'badge-gray'}">${typeLabels[a.type]||a.type}</span>
+          <button class="btn-secondary" style="font-size:10px;padding:2px 8px" onclick="editAccount('${a.id}')">Edit</button>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="account-balance">$${(a.balance||0).toLocaleString()}</div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px">
+        <span style="font-family:var(--mono);font-size:11px;color:var(--text-muted)">vs $${(a.startBalance||0).toLocaleString()} start</span>
+        <span class="${pnlClass}" style="font-family:var(--mono);font-size:11px">${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(1)}%</span>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);border:1px solid var(--border);border-radius:3px;overflow:hidden;margin-bottom:16px">
+        <div style="background:var(--bg-base);padding:10px 12px">
+          <div style="font-family:var(--mono);font-size:10px;color:var(--text-muted);margin-bottom:2px">Trades</div>
+          <div style="font-family:var(--mono);font-size:14px;font-weight:500">${trades.length}</div>
+        </div>
+        <div style="background:var(--bg-base);padding:10px 12px">
+          <div style="font-family:var(--mono);font-size:10px;color:var(--text-muted);margin-bottom:2px">Realized P&L</div>
+          <div class="${totalPnl >= 0 ? 'positive' : 'negative'}" style="font-family:var(--mono);font-size:14px;font-weight:500">${totalPnl >= 0 ? '+' : ''}$${Math.abs(totalPnl).toLocaleString()}</div>
+        </div>
+      </div>
+
+      ${a.notes ? `<div style="font-size:11px;color:var(--text-muted);line-height:1.6">${a.notes}</div>` : ''}
+      <div style="margin-top:12px">
+        <a href="journal.html" style="font-family:var(--mono);font-size:10px;color:var(--accent-blue)">View journal entries →</a>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openModal(id) {
+  editingId = null;
+  selectedColor = '#00e5a0';
+  ['a-name','a-broker','a-start','a-balance','a-ddlimit','a-notes'].forEach(i => { const el = document.getElementById(i); if(el) el.value=''; });
+  document.getElementById('acc-modal-title').textContent = 'Add Account';
+  document.getElementById('acc-modal').style.display = 'flex';
+  selectColor('#00e5a0');
+}
+
+function editAccount(id) {
+  const a = DB.all('accounts').find(x => x.id === id);
+  if (!a) return;
+  editingId = id;
+  document.getElementById('acc-modal-title').textContent = 'Edit Account';
+  document.getElementById('a-name').value = a.name || '';
+  document.getElementById('a-broker').value = a.broker || '';
+  document.getElementById('a-type').value = a.type || 'live';
+  document.getElementById('a-start').value = a.startBalance || '';
+  document.getElementById('a-balance').value = a.balance || '';
+  document.getElementById('a-ddlimit').value = a.ddLimit || '';
+  document.getElementById('a-notes').value = a.notes || '';
+  selectedColor = a.color || '#00e5a0';
+  selectColor(selectedColor);
+  document.getElementById('acc-modal').style.display = 'flex';
+}
+
+function closeModal() { document.getElementById('acc-modal').style.display = 'none'; }
+
+function saveAccount() {
+  const name = document.getElementById('a-name').value.trim();
+  if (!name) { alert('Name required'); return; }
+  const data = {
+    name,
+    broker: document.getElementById('a-broker').value,
+    type: document.getElementById('a-type').value,
+    startBalance: parseFloat(document.getElementById('a-start').value) || 0,
+    balance: parseFloat(document.getElementById('a-balance').value) || 0,
+    ddLimit: parseFloat(document.getElementById('a-ddlimit').value) || null,
+    notes: document.getElementById('a-notes').value,
+    color: selectedColor,
+    active: true,
+  };
+  if (editingId) { DB.update('accounts', editingId, data); }
+  else { DB.push('accounts', data); }
+  closeModal();
+  renderAccounts();
+}
+</script>
+</body>
+</html>

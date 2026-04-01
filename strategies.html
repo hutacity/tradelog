@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TradeLog — Strategies</title>
+<link rel="stylesheet" href="../css/main.css">
+</head>
+<body>
+<div class="app">
+  <nav class="sidebar">
+    <div class="logo">TL<span class="logo-dot">.</span></div>
+    <ul class="nav-links">
+      <li><a href="../index.html" title="Dashboard"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a></li>
+      <li><a href="backtest.html" title="Backtests"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>Backtests</span></a></li>
+      <li><a href="journal.html" title="Live Journal"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>Live Journal</span></a></li>
+      <li><a href="strategies.html" class="active" title="Strategies"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span>Strategies</span></a></li>
+      <li><a href="accounts.html" title="Accounts"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg><span>Accounts</span></a></li>
+    </ul>
+    <div class="sidebar-bottom"><a href="settings.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06-.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span></a></div>
+  </nav>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1>Strategies</h1>
+        <span class="breadcrumb">Strategy Library</span>
+      </div>
+      <div class="topbar-right">
+        <button class="btn-primary" onclick="openModal()">+ New Strategy</button>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <div id="strategy-list"></div>
+    </div>
+  </main>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="strat-modal" style="display:none">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-title-text">New Strategy</span>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group mb-16">
+        <label>Strategy Name *</label>
+        <input type="text" id="s-name" placeholder="e.g. Breakout Momentum">
+      </div>
+      <div class="form-group mb-16">
+        <label>Description</label>
+        <textarea id="s-desc" placeholder="What is this strategy? When does it work?"></textarea>
+      </div>
+      <div class="form-grid form-grid-2 mb-16">
+        <div class="form-group">
+          <label>Markets</label>
+          <select id="s-markets">
+            <option>Futures</option><option>Stocks</option><option>ETF</option><option>Both</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Preferred Timeframe</label>
+          <select id="s-timeframe">
+            <option>1m</option><option>5m</option><option>15m</option><option>30m</option><option>1h</option><option>Daily</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group mb-16">
+        <label>Entry Rules</label>
+        <textarea id="s-entry" placeholder="Describe entry conditions..."></textarea>
+      </div>
+      <div class="form-group mb-16">
+        <label>Exit Rules</label>
+        <textarea id="s-exit" placeholder="Stop loss, target, trail..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>Status</label>
+        <select id="s-status">
+          <option value="active">Active</option>
+          <option value="testing">Testing</option>
+          <option value="paused">Paused</option>
+          <option value="retired">Retired</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn-primary" onclick="saveStrategy()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script src="../js/storage.js"></script>
+<script>
+let editingId = null;
+
+document.addEventListener('DOMContentLoaded', renderList);
+
+function renderList() {
+  const container = document.getElementById('strategy-list');
+  const strategies = DB.all('strategies');
+  const backtests = DB.all('backtests');
+
+  if (!strategies.length) {
+    container.innerHTML = '<div class="empty-state"><div class="empty-icon">⭐</div><div>No strategies yet. Create your first one.</div></div>';
+    return;
+  }
+
+  const statusColors = { active:'badge-green', testing:'badge-amber', paused:'badge-gray', retired:'badge-gray' };
+
+  container.innerHTML = `<div class="strategy-list">
+    <div class="strategy-row header" style="grid-template-columns:1fr 80px 80px 60px 80px 60px">
+      <span>Strategy</span><span>Market</span><span>Timeframe</span><span>Backtests</span><span>Status</span><span></span>
+    </div>
+    ${strategies.map(s => {
+      const btCount = backtests.filter(b => b.strategyId === s.id).length;
+      return `<div class="strategy-row" style="grid-template-columns:1fr 80px 80px 60px 80px 60px">
+        <div>
+          <div class="strategy-name">${s.name}</div>
+          <div class="strategy-sub">${s.description || ''}</div>
+        </div>
+        <span style="font-family:var(--mono);font-size:11px">${Array.isArray(s.markets) ? s.markets.join(', ') : s.markets||''}</span>
+        <span style="font-family:var(--mono);font-size:11px">${s.timeframe||''}</span>
+        <span style="font-family:var(--mono)">${btCount}</span>
+        <span><span class="badge ${statusColors[s.status]||'badge-gray'}">${s.status?.toUpperCase()}</span></span>
+        <span style="display:flex;gap:6px">
+          <button class="btn-secondary" style="font-size:10px;padding:3px 8px" onclick="editStrategy('${s.id}');event.stopPropagation()">Edit</button>
+        </span>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+function openModal() {
+  editingId = null;
+  document.getElementById('modal-title-text').textContent = 'New Strategy';
+  ['s-name','s-desc','s-entry','s-exit'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('strat-modal').style.display = 'flex';
+}
+
+function editStrategy(id) {
+  const s = DB.all('strategies').find(x => x.id === id);
+  if (!s) return;
+  editingId = id;
+  document.getElementById('modal-title-text').textContent = 'Edit Strategy';
+  document.getElementById('s-name').value = s.name || '';
+  document.getElementById('s-desc').value = s.description || '';
+  document.getElementById('s-entry').value = s.entryRules || '';
+  document.getElementById('s-exit').value = s.exitRules || '';
+  document.getElementById('s-status').value = s.status || 'active';
+  document.getElementById('strat-modal').style.display = 'flex';
+}
+
+function closeModal() { document.getElementById('strat-modal').style.display = 'none'; }
+
+function saveStrategy() {
+  const name = document.getElementById('s-name').value.trim();
+  if (!name) { alert('Name required'); return; }
+  const data = {
+    name,
+    description: document.getElementById('s-desc').value,
+    markets: [document.getElementById('s-markets').value],
+    timeframe: document.getElementById('s-timeframe').value,
+    entryRules: document.getElementById('s-entry').value,
+    exitRules: document.getElementById('s-exit').value,
+    status: document.getElementById('s-status').value,
+  };
+  if (editingId) { DB.update('strategies', editingId, data); }
+  else { DB.push('strategies', data); }
+  closeModal();
+  renderList();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TradeLog — Backtests</title>
+<link rel="stylesheet" href="../css/main.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app">
+  <nav class="sidebar">
+    <div class="logo">TL<span class="logo-dot">.</span></div>
+    <ul class="nav-links">
+      <li><a href="../index.html" title="Dashboard"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a></li>
+      <li><a href="backtest.html" class="active" title="Backtests"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>Backtests</span></a></li>
+      <li><a href="journal.html" title="Live Journal"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg><span>Live Journal</span></a></li>
+      <li><a href="strategies.html" title="Strategies"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span>Strategies</span></a></li>
+      <li><a href="accounts.html" title="Accounts"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg><span>Accounts</span></a></li>
+    </ul>
+    <div class="sidebar-bottom"><a href="settings.html" title="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06-.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span></a></div>
+  </nav>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 id="page-title">Backtests</h1>
+        <span class="breadcrumb" id="page-breadcrumb">All Records</span>
+      </div>
+      <div class="topbar-right">
+        <button class="btn-secondary" id="btn-list" onclick="showListView()">← Back to list</button>
+        <button class="btn-primary" id="btn-new" onclick="showNewForm()">+ New Backtest</button>
+      </div>
+    </header>
+
+    <!-- LIST VIEW -->
+    <div id="list-view" class="page-content">
+      <div class="strategy-list" id="backtest-list"></div>
+    </div>
+
+    <!-- DETAIL / FORM VIEW -->
+    <div id="detail-view" class="page-content" style="display:none; max-width: 900px;">
+
+      <!-- 1. BASIC INFO -->
+      <div class="form-section">
+        <div class="form-section-header"><span class="section-num">1</span> Basic Information</div>
+        <div class="form-body">
+          <div class="form-grid form-grid-2 mb-16">
+            <div class="form-group">
+              <label>Strategy Name *</label>
+              <input type="text" id="f-strategy" placeholder="e.g. Breakout Momentum">
+            </div>
+            <div class="form-group">
+              <label>Symbol / Instrument *</label>
+              <input type="text" id="f-symbol" placeholder="e.g. ES1!, NQ1!, SPY">
+            </div>
+          </div>
+          <div class="form-grid form-grid-4">
+            <div class="form-group">
+              <label>Market</label>
+              <select id="f-market">
+                <option>Futures</option>
+                <option>Stocks</option>
+                <option>ETF</option>
+                <option>Options</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Timeframe</label>
+              <select id="f-timeframe">
+                <option>1m</option><option>2m</option><option>3m</option>
+                <option>5m</option><option>10m</option><option selected>15m</option>
+                <option>30m</option><option>1h</option><option>4h</option>
+                <option>Daily</option><option>Weekly</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Date From</label>
+              <input type="date" id="f-date-from">
+            </div>
+            <div class="form-group">
+              <label>Date To</label>
+              <input type="date" id="f-date-to">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. CAPITAL & POSITION SIZING -->
+      <div class="form-section">
+        <div class="form-section-header"><span class="section-num">2</span> Capital & Position Sizing</div>
+        <div class="form-body">
+          <div class="form-grid form-grid-4">
+            <div class="form-group">
+              <label>Initial Capital ($)</label>
+              <input type="number" id="f-capital" placeholder="50000">
+            </div>
+            <div class="form-group">
+              <label>Final Capital ($)</label>
+              <input type="number" id="f-final" placeholder="61200">
+            </div>
+            <div class="form-group">
+              <label>Risk Per Trade (%)</label>
+              <div class="input-unit">
+                <input type="number" id="f-risk-pct" placeholder="1.0" step="0.1">
+                <span class="unit-label">%</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Commission ($)</label>
+              <input type="number" id="f-commission" placeholder="4.80" step="0.01">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. PERFORMANCE STATISTICS -->
+      <div class="form-section">
+        <div class="form-section-header"><span class="section-num">3</span> Performance Statistics</div>
+        <div class="form-body">
+          <div class="form-grid form-grid-4 mb-16">
+            <div class="form-group">
+              <label>Total Trades</label>
+              <input type="number" id="f-trades" placeholder="48">
+            </div>
+            <div class="form-group">
+              <label>Win Rate (%)</label>
+              <div class="input-unit">
+                <input type="number" id="f-winrate" placeholder="64.2" step="0.1" max="100">
+                <span class="unit-label">%</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Profit Factor</label>
+              <input type="number" id="f-pf" placeholder="1.87" step="0.01">
+            </div>
+            <div class="form-group">
+              <label>Avg R:R</label>
+              <input type="number" id="f-rr" placeholder="2.3" step="0.1">
+            </div>
+          </div>
+          <div class="form-grid form-grid-4">
+            <div class="form-group">
+              <label>Max Drawdown (%)</label>
+              <div class="input-unit">
+                <input type="number" id="f-dd" placeholder="6.1" step="0.1">
+                <span class="unit-label">%</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Avg Win ($)</label>
+              <input type="number" id="f-avg-win" placeholder="350">
+            </div>
+            <div class="form-group">
+              <label>Avg Loss ($)</label>
+              <input type="number" id="f-avg-loss" placeholder="150">
+            </div>
+            <div class="form-group">
+              <label>Sharpe Ratio</label>
+              <input type="number" id="f-sharpe" placeholder="1.4" step="0.01">
+            </div>
+          </div>
+          <div class="form-grid form-grid-4" style="margin-top:16px">
+            <div class="form-group">
+              <label>Largest Win ($)</label>
+              <input type="number" id="f-largest-win" placeholder="1200">
+            </div>
+            <div class="form-group">
+              <label>Largest Loss ($)</label>
+              <input type="number" id="f-largest-loss" placeholder="480">
+            </div>
+            <div class="form-group">
+              <label>Consec. Wins</label>
+              <input type="number" id="f-consec-wins" placeholder="7">
+            </div>
+            <div class="form-group">
+              <label>Consec. Losses</label>
+              <input type="number" id="f-consec-losses" placeholder="3">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. STRATEGY RULES -->
+      <div class="form-section">
+        <div class="form-section-header"><span class="section-num">4</span> Strategy Rules & Setup</div>
+        <div class="form-body">
+          <div class="form-grid form-grid-2 mb-16">
+            <div class="form-group">
+              <label>Entry Conditions</label>
+              <textarea id="f-entry-rules" placeholder="Describe your entry trigger(s)...&#10;e.g. Price breaks above 20-period high with volume > 1.5x avg"></textarea>
+            </div>
+            <div class="form-group">
+              <label>Exit Conditions</label>
+              <textarea id="f-exit-rules" placeholder="Stop loss, target, trail...&#10;e.g. Stop below breakout candle. Target = 2x risk. Trail after 1R."></textarea>
+            </div>
+          </div>
+          <div class="form-grid form-grid-2">
+            <div class="form-group">
+              <label>Filters / Market Conditions</label>
+              <textarea id="f-filters" placeholder="Trend filter, time-of-day, volatility conditions..."></textarea>
+            </div>
+            <div class="form-group">
+              <label>Indicators Used</label>
+              <textarea id="f-indicators" placeholder="List indicators and settings...&#10;e.g. 20 EMA, Volume MA(20), ATR(14)"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. TRADE SAMPLES -->
+      <div class="form-section">
+        <div class="form-section-header"><span class="section-num">5</span> Trade Samples</div>
+        <div class="form-body">
+          <div id="trade-samples-container"></div>
+          <button class="btn-secondary" onclick="addTradeSample()" style="margin-top:8px;font-size:11px">+ Add Trade Sample</button>
+        </div>
+      </div>
+
+      <!-- 6. SCREENSHOTS & CHARTS -->
+      <div class="form-section">
+        <div class="form-section-header"><span class="section-num">6</span> Screenshots & Chart Images</div>
+        <div class="form-body">
+          <div class="image-upload-area" onclick="document.getElementById('img-upload').click()">
+            <svg viewBox="0 0 24 24" width="28" height="28" stroke="#3d4d60" fill="none" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <p>Click to upload chart screenshots, equity curves, trade images</p>
+            <p style="font-size:10px;margin-top:4px">PNG, JPG, GIF up to 10MB</p>
+          </div>
+          <input type="file" id="img-upload" multiple accept="image/*" style="display:none" onchange="handleImages(event)">
+          <div class="image-preview-grid" id="img-preview"></div>
+        </div>
+      </div>
+
+      <!-- 7. NOTES & REVIEW -->
+      <div class="form-section">
+        <div class="form-section-header"><span class="section-num">7</span> Notes, Review & Rating</div>
+        <div class="form-body">
+          <div class="form-grid form-grid-2 mb-16">
+            <div class="form-group">
+              <label>Key Observations</label>
+              <textarea id="f-notes" placeholder="What worked? What didn't? Market conditions, edge insights..." style="min-height:120px"></textarea>
+            </div>
+            <div class="form-group">
+              <label>Improvements for Next Iteration</label>
+              <textarea id="f-improvements" placeholder="What would you change? Different filters, different exits?" style="min-height:120px"></textarea>
+            </div>
+          </div>
+          <div class="form-grid form-grid-3">
+            <div class="form-group">
+              <label>Overall Rating</label>
+              <div class="rating" id="rating-stars">
+                <button class="rating-star" data-v="1">★</button>
+                <button class="rating-star" data-v="2">★</button>
+                <button class="rating-star" data-v="3">★</button>
+                <button class="rating-star" data-v="4">★</button>
+                <button class="rating-star" data-v="5">★</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Status</label>
+              <select id="f-status">
+                <option value="draft">Draft</option>
+                <option value="in-progress">In Progress</option>
+                <option value="complete" selected>Complete</option>
+                <option value="archived">Archived</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Tags</label>
+              <div class="tag-input-wrapper" id="tag-wrapper">
+                <input type="text" class="tag-input" id="tag-input" placeholder="Add tag, press Enter">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:8px;padding-bottom:32px">
+        <button class="btn-secondary" onclick="showListView()">Cancel</button>
+        <button class="btn-primary" onclick="saveBacktest()">Save Backtest</button>
+      </div>
+    </div>
+
+    <!-- RESULT VIEW -->
+    <div id="result-view" class="page-content" style="display:none; max-width:1000px"></div>
+  </main>
+</div>
+
+<script src="../js/storage.js"></script>
+<script>
+let currentId = null;
+let currentRating = 0;
+let currentTags = [];
+let currentImages = [];
+let tradeSampleCount = 0;
+
+document.addEventListener('DOMContentLoaded', () => {
+  const params = new URLSearchParams(location.search);
+  if (params.get('new') === '1') { showNewForm(); }
+  else if (params.get('id')) { showDetail(params.get('id')); }
+  else { showListView(); }
+
+  initRating();
+  initTagInput();
+});
+
+function showListView() {
+  document.getElementById('list-view').style.display = 'block';
+  document.getElementById('detail-view').style.display = 'none';
+  document.getElementById('result-view').style.display = 'none';
+  document.getElementById('btn-list').style.display = 'none';
+  document.getElementById('btn-new').style.display = 'inline-block';
+  document.getElementById('page-title').textContent = 'Backtests';
+  document.getElementById('page-breadcrumb').textContent = 'All Records';
+  renderList();
+  history.replaceState({}, '', 'backtest.html');
+}
+
+function showNewForm() {
+  currentId = null; currentRating = 0; currentTags = []; currentImages = [];
+  clearForm();
+  document.getElementById('list-view').style.display = 'none';
+  document.getElementById('detail-view').style.display = 'block';
+  document.getElementById('result-view').style.display = 'none';
+  document.getElementById('btn-list').style.display = 'inline-block';
+  document.getElementById('btn-new').style.display = 'none';
+  document.getElementById('page-title').textContent = 'New Backtest';
+  document.getElementById('page-breadcrumb').textContent = 'Create Record';
+  document.getElementById('trade-samples-container').innerHTML = '';
+  tradeSampleCount = 0;
+}
+
+function showDetail(id) {
+  const bt = DB.all('backtests').find(b => b.id === id);
+  if (!bt) { showListView(); return; }
+  document.getElementById('list-view').style.display = 'none';
+  document.getElementById('detail-view').style.display = 'none';
+  document.getElementById('result-view').style.display = 'block';
+  document.getElementById('btn-list').style.display = 'inline-block';
+  document.getElementById('btn-new').style.display = 'none';
+  document.getElementById('page-title').textContent = bt.strategyName;
+  document.getElementById('page-breadcrumb').textContent = bt.symbol + ' · ' + (bt.timeframe || '');
+
+  const pnlColor = bt.netPnl >= 0 ? 'var(--positive)' : 'var(--negative)';
+  const pnlStr = (bt.netPnl >= 0 ? '+' : '') + '$' + Math.abs(bt.netPnl || 0).toLocaleString();
+  const stars = '★'.repeat(bt.rating || 0) + '☆'.repeat(5 - (bt.rating || 0));
+
+  document.getElementById('result-view').innerHTML = `
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px">
+      <div>
+        <div style="font-family:var(--mono);font-size:11px;color:var(--text-muted);margin-bottom:4px">${bt.dateFrom || ''} → ${bt.dateTo || ''} · ${bt.timeframe || ''}</div>
+        <div style="font-family:var(--mono);font-size:12px;color:var(--accent-amber)">${stars}</div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn-secondary" onclick="editBacktest('${bt.id}')">Edit</button>
+        <button class="btn-secondary" style="color:var(--negative);border-color:rgba(255,77,109,0.3)" onclick="deleteBacktest('${bt.id}')">Delete</button>
+      </div>
+    </div>
+
+    <div class="stat-grid" style="margin-bottom:24px">
+      <div class="stat-item"><span class="stat-label">Net P&L</span><span class="stat-value" style="color:${pnlColor}">${pnlStr}</span></div>
+      <div class="stat-item"><span class="stat-label">Win Rate</span><span class="stat-value">${(bt.winRate||0).toFixed(1)}%</span></div>
+      <div class="stat-item"><span class="stat-label">Profit Factor</span><span class="stat-value">${(bt.profitFactor||0).toFixed(2)}</span></div>
+      <div class="stat-item"><span class="stat-label">Avg R:R</span><span class="stat-value">${(bt.avgRR||0).toFixed(1)}R</span></div>
+      <div class="stat-item"><span class="stat-label">Max DD</span><span class="stat-value negative">-${(bt.maxDrawdown||0).toFixed(1)}%</span></div>
+      <div class="stat-item"><span class="stat-label">Total Trades</span><span class="stat-value">${bt.totalTrades||0}</span></div>
+      <div class="stat-item"><span class="stat-label">Initial Capital</span><span class="stat-value">$${(bt.initialCapital||0).toLocaleString()}</span></div>
+      <div class="stat-item"><span class="stat-label">Final Capital</span><span class="stat-value">$${(bt.finalCapital||0).toLocaleString()}</span></div>
+      ${bt.sharpe ? `<div class="stat-item"><span class="stat-label">Sharpe</span><span class="stat-value">${bt.sharpe}</span></div>` : ''}
+      ${bt.avgWin ? `<div class="stat-item"><span class="stat-label">Avg Win</span><span class="stat-value positive">+$${bt.avgWin}</span></div>` : ''}
+      ${bt.avgLoss ? `<div class="stat-item"><span class="stat-label">Avg Loss</span><span class="stat-value negative">-$${bt.avgLoss}</span></div>` : ''}
+      ${bt.consecWins ? `<div class="stat-item"><span class="stat-label">Max W Streak</span><span class="stat-value">${bt.consecWins}</span></div>` : ''}
+    </div>
+
+    ${bt.entryRules || bt.exitRules ? `
+    <div class="form-section" style="margin-bottom:16px">
+      <div class="form-section-header">Strategy Rules</div>
+      <div class="form-body">
+        <div class="form-grid form-grid-2">
+          ${bt.entryRules ? `<div><div style="font-family:var(--mono);font-size:10px;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px">Entry</div><div style="font-size:12px;color:var(--text-secondary);line-height:1.7">${bt.entryRules}</div></div>` : ''}
+          ${bt.exitRules ? `<div><div style="font-family:var(--mono);font-size:10px;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px">Exit</div><div style="font-size:12px;color:var(--text-secondary);line-height:1.7">${bt.exitRules}</div></div>` : ''}
+        </div>
+      </div>
+    </div>` : ''}
+
+    ${bt.notes ? `
+    <div class="form-section" style="margin-bottom:16px">
+      <div class="form-section-header">Notes & Observations</div>
+      <div class="form-body">
+        <div style="font-size:13px;color:var(--text-secondary);line-height:1.8">${bt.notes}</div>
+        ${bt.improvements ? `<div class="divider"></div><div style="font-family:var(--mono);font-size:10px;color:var(--text-muted);letter-spacing:1px;margin-bottom:8px">IMPROVEMENTS</div><div style="font-size:13px;color:var(--text-secondary);line-height:1.8">${bt.improvements}</div>` : ''}
+      </div>
+    </div>` : ''}
+
+    ${bt.images && bt.images.length ? `
+    <div class="form-section" style="margin-bottom:16px">
+      <div class="form-section-header">Screenshots</div>
+      <div class="form-body">
+        <div class="image-preview-grid">
+          ${bt.images.map(src => `<div class="image-preview-item"><img src="${src}" style="cursor:pointer" onclick="window.open('${src}')"></div>`).join('')}
+        </div>
+      </div>
+    </div>` : ''}
+
+    ${bt.tags && bt.tags.length ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:32px">${bt.tags.map(t => `<span class="journal-tag">${t}</span>`).join('')}</div>` : ''}
+  `;
+}
+
+function renderList() {
+  const list = document.getElementById('backtest-list');
+  const backtests = DB.all('backtests');
+
+  list.innerHTML = `
+    <div class="strategy-row header">
+      <span>Strategy / Symbol</span>
+      <span>Trades</span>
+      <span>Win %</span>
+      <span>PF</span>
+      <span>Max DD</span>
+      <span>Net P&L</span>
+      <span>Status</span>
+    </div>
+  `;
+
+  if (!backtests.length) {
+    list.innerHTML += '<div class="empty-state"><div class="empty-icon">📊</div><div>No backtests yet.</div><div style="margin-top:8px"><a href="backtest.html?new=1" style="color:var(--accent-green)">Create your first backtest →</a></div></div>';
+    return;
+  }
+
+  backtests.forEach(bt => {
+    const pnlClass = bt.netPnl >= 0 ? 'positive' : 'negative';
+    const pnlStr = (bt.netPnl >= 0 ? '+' : '') + '$' + Math.abs(bt.netPnl||0).toLocaleString();
+    const statusMap = { complete: 'badge-green', 'in-progress': 'badge-amber', draft: 'badge-gray', archived: 'badge-gray' };
+    const statusLabel = { complete: 'DONE', 'in-progress': 'ACTIVE', draft: 'DRAFT', archived: 'ARC' };
+    const row = document.createElement('div');
+    row.className = 'strategy-row';
+    row.innerHTML = `
+      <div>
+        <div class="strategy-name">${bt.strategyName}</div>
+        <div class="strategy-sub">${bt.symbol || ''} · ${bt.timeframe || ''} · ${bt.dateFrom || ''}</div>
+      </div>
+      <span style="font-family:var(--mono)">${bt.totalTrades||0}</span>
+      <span style="font-family:var(--mono)">${(bt.winRate||0).toFixed(1)}%</span>
+      <span style="font-family:var(--mono)">${(bt.profitFactor||0).toFixed(2)}</span>
+      <span class="negative" style="font-family:var(--mono)">-${(bt.maxDrawdown||0).toFixed(1)}%</span>
+      <span class="${pnlClass}" style="font-family:var(--mono);font-weight:500">${pnlStr}</span>
+      <span><span class="badge ${statusMap[bt.status]||'badge-gray'}">${statusLabel[bt.status]||bt.status}</span></span>
+    `;
+    row.addEventListener('click', () => {
+      history.replaceState({}, '', 'backtest.html?id=' + bt.id);
+      showDetail(bt.id);
+    });
+    list.appendChild(row);
+  });
+}
+
+function clearForm() {
+  ['f-strategy','f-symbol','f-capital','f-final','f-risk-pct','f-commission',
+   'f-trades','f-winrate','f-pf','f-rr','f-dd','f-avg-win','f-avg-loss',
+   'f-sharpe','f-largest-win','f-largest-loss','f-consec-wins','f-consec-losses',
+   'f-entry-rules','f-exit-rules','f-filters','f-indicators','f-notes','f-improvements'
+  ].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  currentRating = 0;
+  updateStars(0);
+  currentTags = [];
+  renderTags();
+  currentImages = [];
+  document.getElementById('img-preview').innerHTML = '';
+  document.getElementById('f-status').value = 'complete';
+}
+
+function editBacktest(id) {
+  const bt = DB.all('backtests').find(b => b.id === id);
+  if (!bt) return;
+  currentId = id;
+  currentRating = bt.rating || 0;
+  currentTags = bt.tags || [];
+  currentImages = bt.images || [];
+
+  document.getElementById('list-view').style.display = 'none';
+  document.getElementById('result-view').style.display = 'none';
+  document.getElementById('detail-view').style.display = 'block';
+  document.getElementById('btn-list').style.display = 'inline-block';
+  document.getElementById('btn-new').style.display = 'none';
+  document.getElementById('page-title').textContent = 'Edit Backtest';
+
+  const set = (id, val) => { const el = document.getElementById(id); if (el && val !== undefined) el.value = val; };
+  set('f-strategy', bt.strategyName); set('f-symbol', bt.symbol);
+  set('f-capital', bt.initialCapital); set('f-final', bt.finalCapital);
+  set('f-trades', bt.totalTrades); set('f-winrate', bt.winRate);
+  set('f-pf', bt.profitFactor); set('f-rr', bt.avgRR);
+  set('f-dd', bt.maxDrawdown); set('f-notes', bt.notes);
+  set('f-improvements', bt.improvements); set('f-status', bt.status);
+  set('f-entry-rules', bt.entryRules); set('f-exit-rules', bt.exitRules);
+  set('f-timeframe', bt.timeframe); set('f-date-from', bt.dateFrom); set('f-date-to', bt.dateTo);
+
+  updateStars(currentRating);
+  renderTags();
+  renderImagePreviews();
+}
+
+function deleteBacktest(id) {
+  if (!confirm('Delete this backtest? This cannot be undone.')) return;
+  DB.remove('backtests', id);
+  showListView();
+}
+
+function saveBacktest() {
+  const strategyName = document.getElementById('f-strategy').value.trim();
+  if (!strategyName) { alert('Strategy name is required.'); return; }
+
+  const val = (id) => { const el = document.getElementById(id); return el ? el.value : ''; };
+  const num = (id) => parseFloat(val(id)) || 0;
+
+  const initial = num('f-capital');
+  const final_ = num('f-final');
+  const netPnl = final_ && initial ? final_ - initial : 0;
+
+  const data = {
+    strategyName,
+    symbol: val('f-symbol'),
+    market: val('f-market'),
+    timeframe: val('f-timeframe'),
+    dateFrom: val('f-date-from'),
+    dateTo: val('f-date-to'),
+    initialCapital: initial,
+    finalCapital: final_,
+    netPnl,
+    riskPct: num('f-risk-pct'),
+    commission: num('f-commission'),
+    totalTrades: num('f-trades'),
+    winRate: num('f-winrate'),
+    profitFactor: num('f-pf'),
+    avgRR: num('f-rr'),
+    maxDrawdown: num('f-dd'),
+    avgWin: num('f-avg-win'),
+    avgLoss: num('f-avg-loss'),
+    sharpe: num('f-sharpe'),
+    largestWin: num('f-largest-win'),
+    largestLoss: num('f-largest-loss'),
+    consecWins: num('f-consec-wins'),
+    consecLosses: num('f-consec-losses'),
+    entryRules: val('f-entry-rules'),
+    exitRules: val('f-exit-rules'),
+    filters: val('f-filters'),
+    indicators: val('f-indicators'),
+    notes: val('f-notes'),
+    improvements: val('f-improvements'),
+    status: val('f-status'),
+    rating: currentRating,
+    tags: currentTags,
+    images: currentImages,
+  };
+
+  if (currentId) {
+    DB.update('backtests', currentId, data);
+    showDetail(currentId);
+  } else {
+    const saved = DB.push('backtests', data);
+    showDetail(saved.id);
+  }
+}
+
+function initRating() {
+  const stars = document.querySelectorAll('.rating-star');
+  stars.forEach(s => {
+    s.addEventListener('click', () => {
+      currentRating = parseInt(s.dataset.v);
+      updateStars(currentRating);
+    });
+    s.addEventListener('mouseover', () => updateStars(parseInt(s.dataset.v)));
+    s.addEventListener('mouseout', () => updateStars(currentRating));
+  });
+}
+
+function updateStars(n) {
+  document.querySelectorAll('.rating-star').forEach(s => {
+    s.classList.toggle('active', parseInt(s.dataset.v) <= n);
+  });
+}
+
+function initTagInput() {
+  const input = document.getElementById('tag-input');
+  if (!input) return;
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ',') {
+      e.preventDefault();
+      const val = input.value.trim().replace(/,/g, '');
+      if (val && !currentTags.includes(val)) {
+        currentTags.push(val);
+        renderTags();
+      }
+      input.value = '';
+    }
+    if (e.key === 'Backspace' && !input.value && currentTags.length) {
+      currentTags.pop();
+      renderTags();
+    }
+  });
+}
+
+function renderTags() {
+  const wrapper = document.getElementById('tag-wrapper');
+  const input = document.getElementById('tag-input');
+  wrapper.querySelectorAll('.tag-chip').forEach(c => c.remove());
+  currentTags.forEach((tag, i) => {
+    const chip = document.createElement('span');
+    chip.className = 'tag-chip';
+    chip.innerHTML = tag + '<button onclick="removeTag(' + i + ')">×</button>';
+    wrapper.insertBefore(chip, input);
+  });
+}
+
+function removeTag(i) { currentTags.splice(i, 1); renderTags(); }
+
+function handleImages(e) {
+  const files = Array.from(e.target.files);
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      currentImages.push(ev.target.result);
+      renderImagePreviews();
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function renderImagePreviews() {
+  const grid = document.getElementById('img-preview');
+  grid.innerHTML = currentImages.map((src, i) => `
+    <div class="image-preview-item">
+      <img src="${src}">
+      <button class="image-preview-remove" onclick="removeImage(${i})">×</button>
+    </div>
+  `).join('');
+}
+
+function removeImage(i) { currentImages.splice(i, 1); renderImagePreviews(); }
+
+function addTradeSample() {
+  tradeSampleCount++;
+  const n = tradeSampleCount;
+  const container = document.getElementById('trade-samples-container');
+  const div = document.createElement('div');
+  div.id = 'sample-' + n;
+  div.style.cssText = 'border:1px solid var(--border);border-radius:3px;padding:16px;margin-bottom:12px;background:var(--bg-base)';
+  div.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <span style="font-family:var(--mono);font-size:11px;color:var(--text-muted)">SAMPLE #${n}</span>
+      <button class="btn-secondary" style="font-size:10px;padding:3px 8px" onclick="document.getElementById('sample-${n}').remove()">Remove</button>
+    </div>
+    <div class="form-grid form-grid-4" style="gap:12px">
+      <div class="form-group"><label>Date</label><input type="date"></div>
+      <div class="form-group"><label>Direction</label><select><option>Long</option><option>Short</option></select></div>
+      <div class="form-group"><label>Entry Price</label><input type="number" placeholder="5420.50" step="0.01"></div>
+      <div class="form-group"><label>Exit Price</label><input type="number" placeholder="5445.00" step="0.01"></div>
+      <div class="form-group"><label>Stop Loss</label><input type="number" placeholder="5410.00" step="0.01"></div>
+      <div class="form-group"><label>Target</label><input type="number" placeholder="5460.00" step="0.01"></div>
+      <div class="form-group"><label>P&L ($)</label><input type="number" placeholder="1225.00"></div>
+      <div class="form-group"><label>Grade</label><select><option>A+</option><option>A</option><option>B</option><option>C</option><option>F</option></select></div>
+    </div>
+    <div class="form-group" style="margin-top:12px"><label>Notes for this trade</label><textarea placeholder="Why did you take it? How was the execution?"></textarea></div>
+  `;
+  container.appendChild(div);
+}
+</script>
+</body>
+</html>

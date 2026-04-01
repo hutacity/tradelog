@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TradeLog — Live Journal</title>
+<link rel="stylesheet" href="../css/main.css">
+</head>
+<body>
+<div class="app">
+  <nav class="sidebar">
+    <div class="logo">TL<span class="logo-dot">.</span></div>
+    <ul class="nav-links">
+      <li><a href="../index.html" title="Dashboard"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a></li>
+      <li><a href="backtest.html" title="Backtests"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>Backtests</span></a></li>
+      <li><a href="journal.html" class="active" title="Live Journal"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>Live Journal</span></a></li>
+      <li><a href="strategies.html" title="Strategies"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span>Strategies</span></a></li>
+      <li><a href="accounts.html" title="Accounts"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg><span>Accounts</span></a></li>
+    </ul>
+    <div class="sidebar-bottom"><a href="settings.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06-.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span></a></div>
+  </nav>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1>Live Journal</h1>
+        <span class="breadcrumb" id="entry-count">0 entries</span>
+      </div>
+      <div class="topbar-right">
+        <div class="time-filters">
+          <button class="tf-btn" onclick="filterType('all')">ALL</button>
+          <button class="tf-btn" onclick="filterType('trade')">TRADES</button>
+          <button class="tf-btn" onclick="filterType('note')">NOTES</button>
+        </div>
+        <select id="filter-account" style="width:140px;padding:6px 12px;font-size:11px" onchange="renderFeed()">
+          <option value="">All Accounts</option>
+        </select>
+        <button class="btn-primary" onclick="openModal()">+ Log Entry</button>
+      </div>
+    </header>
+
+    <div style="display:grid;grid-template-columns:1fr 300px;flex:1;min-height:0">
+      <!-- FEED -->
+      <div style="border-right:1px solid var(--border);overflow-y:auto;padding:24px">
+        <div id="journal-feed-full"></div>
+      </div>
+
+      <!-- SIDEBAR STATS -->
+      <div style="padding:24px;overflow-y:auto">
+        <div style="font-family:var(--mono);font-size:10px;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:16px">This Week</div>
+        <div id="week-stats" style="display:flex;flex-direction:column;gap:1px;background:var(--border);border:1px solid var(--border);border-radius:4px;overflow:hidden;margin-bottom:24px"></div>
+
+        <div style="font-family:var(--mono);font-size:10px;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:16px">Emotion Breakdown</div>
+        <div id="emotion-stats" style="display:flex;flex-direction:column;gap:6px;margin-bottom:24px"></div>
+
+        <div style="font-family:var(--mono);font-size:10px;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:16px">Top Tags</div>
+        <div id="top-tags" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- NEW ENTRY MODAL -->
+<div class="modal-overlay" id="entry-modal" style="display:none">
+  <div class="modal" style="width:560px">
+    <div class="modal-header">
+      <span class="modal-title">Log Journal Entry</span>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid form-grid-2 mb-16">
+        <div class="form-group">
+          <label>Account *</label>
+          <select id="m-account"></select>
+        </div>
+        <div class="form-group">
+          <label>Entry Type</label>
+          <select id="m-type" onchange="toggleTradeFields()">
+            <option value="trade">Trade</option>
+            <option value="note">Note / Observation</option>
+            <option value="plan">Daily Plan</option>
+            <option value="review">Session Review</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="trade-fields">
+        <div class="form-grid form-grid-3 mb-16">
+          <div class="form-group">
+            <label>Symbol</label>
+            <input type="text" id="m-symbol" placeholder="ES1!">
+          </div>
+          <div class="form-group">
+            <label>Direction</label>
+            <select id="m-direction">
+              <option>Long</option>
+              <option>Short</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>P&L ($)</label>
+            <input type="number" id="m-pnl" placeholder="+812.50" step="0.01">
+          </div>
+        </div>
+        <div class="form-grid form-grid-3 mb-16">
+          <div class="form-group">
+            <label>Entry Price</label>
+            <input type="number" id="m-entry" placeholder="5412.25" step="0.01">
+          </div>
+          <div class="form-group">
+            <label>Exit Price</label>
+            <input type="number" id="m-exit" placeholder="5428.50" step="0.01">
+          </div>
+          <div class="form-group">
+            <label>Contracts / Shares</label>
+            <input type="number" id="m-size" placeholder="1" step="1">
+          </div>
+        </div>
+        <div class="form-grid form-grid-2 mb-16">
+          <div class="form-group">
+            <label>Grade</label>
+            <select id="m-grade">
+              <option value="">No grade</option>
+              <option>A+</option><option>A</option><option>B</option><option>C</option><option>F</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Strategy Used</label>
+            <select id="m-strategy"><option value="">None</option></select>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group mb-16">
+        <label>Notes / Commentary *</label>
+        <textarea id="m-notes" placeholder="What happened? How did you execute? What were the conditions?" style="min-height:100px"></textarea>
+      </div>
+
+      <div class="form-grid form-grid-2 mb-16">
+        <div class="form-group">
+          <label>Emotion / Mindset</label>
+          <select id="m-emotion">
+            <option value="">Not set</option>
+            <option>calm</option>
+            <option>confident</option>
+            <option>cautious</option>
+            <option>anxious</option>
+            <option>impatient</option>
+            <option>frustrated</option>
+            <option>focused</option>
+            <option>overconfident</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Date / Time</label>
+          <input type="datetime-local" id="m-date">
+        </div>
+      </div>
+
+      <div class="form-group mb-16">
+        <label>Tags</label>
+        <div class="tag-input-wrapper" id="modal-tag-wrapper">
+          <input type="text" class="tag-input" id="modal-tag-input" placeholder="Add tag, press Enter">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Screenshot (optional)</label>
+        <div class="image-upload-area" onclick="document.getElementById('m-img').click()" style="padding:12px">
+          <p>Click to attach chart screenshot</p>
+        </div>
+        <input type="file" id="m-img" accept="image/*" style="display:none" onchange="handleModalImage(event)">
+        <div id="m-img-preview"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn-primary" onclick="saveEntry()">Save Entry</button>
+    </div>
+  </div>
+</div>
+
+<script src="../js/storage.js"></script>
+<script>
+let modalTags = [];
+let modalImage = null;
+let currentTypeFilter = 'all';
+
+document.addEventListener('DOMContentLoaded', () => {
+  populateAccountFilter();
+  populateModalAccounts();
+  populateModalStrategies();
+  initModalTagInput();
+  setDefaultDate();
+  renderFeed();
+  renderSidebarStats();
+});
+
+function populateAccountFilter() {
+  const sel = document.getElementById('filter-account');
+  DB.all('accounts').forEach(a => {
+    const opt = document.createElement('option');
+    opt.value = a.id; opt.textContent = a.name;
+    sel.appendChild(opt);
+  });
+}
+
+function populateModalAccounts() {
+  const sel = document.getElementById('m-account');
+  sel.innerHTML = '';
+  DB.all('accounts').forEach(a => {
+    const opt = document.createElement('option');
+    opt.value = a.id; opt.textContent = a.name;
+    sel.appendChild(opt);
+  });
+}
+
+function populateModalStrategies() {
+  const sel = document.getElementById('m-strategy');
+  DB.all('strategies').forEach(s => {
+    const opt = document.createElement('option');
+    opt.value = s.id; opt.textContent = s.name;
+    sel.appendChild(opt);
+  });
+}
+
+function setDefaultDate() {
+  const now = new Date();
+  const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0,16);
+  document.getElementById('m-date').value = local;
+}
+
+function toggleTradeFields() {
+  const type = document.getElementById('m-type').value;
+  document.getElementById('trade-fields').style.display = type === 'trade' ? 'block' : 'none';
+}
+
+function filterType(t) {
+  currentTypeFilter = t;
+  document.querySelectorAll('.tf-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  renderFeed();
+}
+
+function renderFeed() {
+  const feed = document.getElementById('journal-feed-full');
+  const accountFilter = document.getElementById('filter-account').value;
+  let entries = DB.all('journal');
+
+  if (accountFilter) entries = entries.filter(e => e.accountId === accountFilter);
+  if (currentTypeFilter !== 'all') entries = entries.filter(e => e.type === currentTypeFilter);
+
+  document.getElementById('entry-count').textContent = entries.length + ' entries';
+
+  if (!entries.length) {
+    feed.innerHTML = '<div class="empty-state"><div class="empty-icon">📝</div><div>No entries yet. Log your first trade or note.</div></div>';
+    return;
+  }
+
+  const emotionColors = { calm:'#4d9fff', confident:'#00e5a0', cautious:'#f5a623', anxious:'#ff4d6d', focused:'#a78bfa', impatient:'#f5a623', frustrated:'#ff4d6d', overconfident:'#ff4d6d' };
+
+  feed.innerHTML = entries.map(e => {
+    const pnl = e.pnl;
+    const pnlEl = pnl != null ? `<span style="font-family:var(--mono);font-size:13px;font-weight:500;color:${pnl >= 0 ? 'var(--positive)' : 'var(--negative)'}">${pnl >= 0 ? '+' : ''}$${Math.abs(pnl).toLocaleString()}</span>` : '';
+    const emotionEl = e.emotion ? `<span style="font-family:var(--mono);font-size:10px;padding:2px 8px;border-radius:2px;background:${emotionColors[e.emotion] || 'var(--border-light)'}20;color:${emotionColors[e.emotion] || 'var(--text-muted)'};">${e.emotion}</span>` : '';
+    const gradeEl = e.grade ? `<span style="font-family:var(--mono);font-size:11px;font-weight:600;color:var(--accent-amber)">${e.grade}</span>` : '';
+    const tags = (e.tags||[]).map(t => `<span class="journal-tag">${t}</span>`).join('');
+    const typeColors = { trade:'var(--accent-green)', note:'var(--accent-blue)', plan:'var(--accent-amber)', review:'var(--accent-purple)' };
+
+    return `<div style="padding:20px 0;border-bottom:1px solid var(--border)">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="width:3px;height:40px;background:${typeColors[e.type]||'var(--border)'};border-radius:2px;flex-shrink:0"></span>
+          <div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span style="font-family:var(--mono);font-size:11px;color:${typeColors[e.type]||'var(--text-muted)'};letter-spacing:0.5px">${e.type?.toUpperCase()}</span>
+              ${e.symbol ? `<span style="font-family:var(--mono);font-size:12px;color:var(--text-secondary)">· ${(e.direction||'').toUpperCase()} ${e.symbol}</span>` : ''}
+              ${gradeEl}
+            </div>
+            <div style="font-family:var(--mono);font-size:11px;color:var(--text-muted);margin-top:2px">${e.accountName || ''} · ${new Date(e.date||e.createdAt).toLocaleString('en-US',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px">
+          ${emotionEl}
+          ${pnlEl}
+          <button style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-family:var(--mono);font-size:10px" onclick="deleteEntry('${e.id}')">del</button>
+        </div>
+      </div>
+      ${e.entry != null ? `<div style="font-family:var(--mono);font-size:11px;color:var(--text-muted);margin-left:13px;margin-bottom:6px">Entry: ${e.entry} → Exit: ${e.exit} · Size: ${e.size||1}</div>` : ''}
+      <div style="font-size:13px;color:var(--text-secondary);line-height:1.7;margin-left:13px">${e.notes||''}</div>
+      ${e.images && e.images[0] ? `<div style="margin-left:13px;margin-top:10px"><img src="${e.images[0]}" style="max-height:200px;border-radius:3px;border:1px solid var(--border);cursor:pointer" onclick="window.open('${e.images[0]}')"></div>` : ''}
+      ${tags ? `<div class="journal-tags" style="margin-left:13px;margin-top:8px">${tags}</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function renderSidebarStats() {
+  const journal = DB.all('journal');
+  const oneWeekAgo = Date.now() - 7 * 86400000;
+  const weekEntries = journal.filter(e => new Date(e.createdAt).getTime() > oneWeekAgo);
+  const weekTrades = weekEntries.filter(e => e.type === 'trade');
+  const weekPnl = weekTrades.reduce((s, t) => s + (t.pnl||0), 0);
+  const weekWins = weekTrades.filter(t => t.pnl > 0).length;
+
+  const stats = [
+    ['Entries', weekEntries.length],
+    ['Trades', weekTrades.length],
+    ['Win Rate', weekTrades.length ? ((weekWins/weekTrades.length)*100).toFixed(1)+'%' : '—'],
+    ['P&L', (weekPnl>=0?'+':'')+' $'+Math.abs(weekPnl).toLocaleString()],
+  ];
+
+  document.getElementById('week-stats').innerHTML = stats.map(([l,v]) =>
+    `<div style="background:var(--bg-card);padding:12px 14px;display:flex;justify-content:space-between;align-items:center">
+      <span style="font-family:var(--mono);font-size:10px;color:var(--text-muted)">${l}</span>
+      <span style="font-family:var(--mono);font-size:13px;font-weight:500;color:var(--text-primary)">${v}</span>
+    </div>`
+  ).join('');
+
+  // Emotion breakdown
+  const emotions = {};
+  journal.forEach(e => { if (e.emotion) emotions[e.emotion] = (emotions[e.emotion]||0)+1; });
+  const emotionColors = { calm:'#4d9fff', confident:'#00e5a0', cautious:'#f5a623', anxious:'#ff4d6d', focused:'#a78bfa', impatient:'#f5a623', frustrated:'#ff4d6d' };
+  const total = Object.values(emotions).reduce((a,b) => a+b, 0) || 1;
+
+  document.getElementById('emotion-stats').innerHTML = Object.entries(emotions)
+    .sort((a,b) => b[1]-a[1]).slice(0,6)
+    .map(([em, count]) => `
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="font-family:var(--mono);font-size:11px;color:var(--text-secondary);width:80px">${em}</span>
+        <div style="flex:1;height:3px;background:var(--border);border-radius:2px">
+          <div style="height:3px;width:${(count/total*100).toFixed(0)}%;background:${emotionColors[em]||'var(--border-light)'};border-radius:2px"></div>
+        </div>
+        <span style="font-family:var(--mono);font-size:10px;color:var(--text-muted)">${count}</span>
+      </div>`).join('');
+
+  // Top tags
+  const tags = {};
+  journal.forEach(e => (e.tags||[]).forEach(t => { tags[t] = (tags[t]||0)+1; }));
+  document.getElementById('top-tags').innerHTML = Object.entries(tags)
+    .sort((a,b) => b[1]-a[1]).slice(0,12)
+    .map(([t,c]) => `<span class="journal-tag" style="cursor:default">${t} <span style="color:var(--accent-green)">${c}</span></span>`).join('');
+}
+
+function openModal() {
+  modalTags = []; modalImage = null;
+  document.getElementById('m-notes').value = '';
+  document.getElementById('m-img-preview').innerHTML = '';
+  document.getElementById('modal-tag-wrapper').querySelectorAll('.tag-chip').forEach(c => c.remove());
+  document.getElementById('modal-tag-input').value = '';
+  setDefaultDate();
+  toggleTradeFields();
+  document.getElementById('entry-modal').style.display = 'flex';
+}
+
+function closeModal() { document.getElementById('entry-modal').style.display = 'none'; }
+
+function initModalTagInput() {
+  const input = document.getElementById('modal-tag-input');
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ',') {
+      e.preventDefault();
+      const val = input.value.trim().replace(/,/g,'');
+      if (val && !modalTags.includes(val)) { modalTags.push(val); renderModalTags(); }
+      input.value = '';
+    }
+  });
+}
+
+function renderModalTags() {
+  const wrapper = document.getElementById('modal-tag-wrapper');
+  const input = document.getElementById('modal-tag-input');
+  wrapper.querySelectorAll('.tag-chip').forEach(c => c.remove());
+  modalTags.forEach((tag,i) => {
+    const chip = document.createElement('span');
+    chip.className = 'tag-chip';
+    chip.innerHTML = tag + `<button onclick="modalTags.splice(${i},1);renderModalTags()">×</button>`;
+    wrapper.insertBefore(chip, input);
+  });
+}
+
+function handleModalImage(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    modalImage = ev.target.result;
+    document.getElementById('m-img-preview').innerHTML = `<img src="${modalImage}" style="max-height:120px;border-radius:3px;margin-top:8px;border:1px solid var(--border)">`;
+  };
+  reader.readAsDataURL(file);
+}
+
+function saveEntry() {
+  const accountId = document.getElementById('m-account').value;
+  const accounts = DB.all('accounts');
+  const account = accounts.find(a => a.id === accountId);
+  const notes = document.getElementById('m-notes').value.trim();
+  if (!notes) { alert('Please add a note.'); return; }
+
+  const type = document.getElementById('m-type').value;
+  const entry = {
+    accountId,
+    accountName: account ? account.name : '',
+    type,
+    date: document.getElementById('m-date').value || new Date().toISOString(),
+    notes,
+    emotion: document.getElementById('m-emotion').value,
+    tags: [...modalTags],
+    images: modalImage ? [modalImage] : [],
+  };
+
+  if (type === 'trade') {
+    entry.symbol = document.getElementById('m-symbol').value.trim();
+    entry.direction = document.getElementById('m-direction').value.toLowerCase();
+    entry.entry = parseFloat(document.getElementById('m-entry').value) || null;
+    entry.exit = parseFloat(document.getElementById('m-exit').value) || null;
+    entry.size = parseFloat(document.getElementById('m-size').value) || 1;
+    entry.pnl = parseFloat(document.getElementById('m-pnl').value) || null;
+    entry.grade = document.getElementById('m-grade').value;
+  }
+
+  DB.push('journal', entry);
+  closeModal();
+  renderFeed();
+  renderSidebarStats();
+}
+
+function deleteEntry(id) {
+  if (!confirm('Delete this entry?')) return;
+  DB.remove('journal', id);
+  renderFeed();
+  renderSidebarStats();
+}
+</script>
+</body>
+</html>

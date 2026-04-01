@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TradeLog — Settings</title>
+<link rel="stylesheet" href="../css/main.css">
+</head>
+<body>
+<div class="app">
+  <nav class="sidebar">
+    <div class="logo">TL<span class="logo-dot">.</span></div>
+    <ul class="nav-links">
+      <li><a href="../index.html" title="Dashboard"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a></li>
+      <li><a href="backtest.html" title="Backtests"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>Backtests</span></a></li>
+      <li><a href="journal.html" title="Live Journal"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg><span>Live Journal</span></a></li>
+      <li><a href="strategies.html" title="Strategies"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span>Strategies</span></a></li>
+      <li><a href="accounts.html" title="Accounts"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg><span>Accounts</span></a></li>
+    </ul>
+    <div class="sidebar-bottom"><a href="settings.html" class="active"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06-.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span></a></div>
+  </nav>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1>Settings</h1>
+        <span class="breadcrumb">Data & Preferences</span>
+      </div>
+    </header>
+
+    <div class="page-content" style="max-width:600px">
+
+      <div class="form-section">
+        <div class="form-section-header">Data Management</div>
+        <div class="form-body">
+          <p style="font-size:13px;color:var(--text-secondary);margin-bottom:20px;line-height:1.7">All data is stored locally in your browser's localStorage. Export regularly to back up your data.</p>
+
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:var(--bg-base);border:1px solid var(--border);border-radius:3px">
+              <div>
+                <div style="font-weight:500;margin-bottom:2px">Export All Data</div>
+                <div style="font-size:11px;color:var(--text-muted)">Download as JSON backup file</div>
+              </div>
+              <button class="btn-primary" onclick="exportData()">Export JSON</button>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:var(--bg-base);border:1px solid var(--border);border-radius:3px">
+              <div>
+                <div style="font-weight:500;margin-bottom:2px">Import Data</div>
+                <div style="font-size:11px;color:var(--text-muted)">Restore from JSON backup (merges data)</div>
+              </div>
+              <button class="btn-secondary" onclick="document.getElementById('import-file').click()">Import JSON</button>
+            </div>
+            <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-header">Storage Info</div>
+        <div class="form-body">
+          <div id="storage-info"></div>
+        </div>
+      </div>
+
+      <div class="form-section" style="border-color:rgba(255,77,109,0.3)">
+        <div class="form-section-header" style="color:var(--negative)">Danger Zone</div>
+        <div class="form-body">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div>
+              <div style="font-weight:500;color:var(--negative);margin-bottom:2px">Clear All Data</div>
+              <div style="font-size:11px;color:var(--text-muted)">Permanently delete all backtests, journal entries, and settings</div>
+            </div>
+            <button class="btn-secondary" style="color:var(--negative);border-color:rgba(255,77,109,0.4)" onclick="clearData()">Clear Data</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script src="../js/storage.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', updateStorageInfo);
+
+function updateStorageInfo() {
+  const keys = ['backtests','journal','strategies','accounts'];
+  const info = document.getElementById('storage-info');
+  const rows = keys.map(k => {
+    const data = DB.all(k);
+    return `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)">
+      <span style="font-family:var(--mono);font-size:12px;color:var(--text-secondary)">${k}</span>
+      <span style="font-family:var(--mono);font-size:12px">${data.length} records</span>
+    </div>`;
+  });
+  info.innerHTML = rows.join('');
+}
+
+function exportData() {
+  const data = {};
+  ['backtests','journal','strategies','accounts'].forEach(k => { data[k] = DB.all(k); });
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'tradelog-backup-' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importData(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (data.backtests) DB.set('backtests', data.backtests);
+      if (data.journal) DB.set('journal', data.journal);
+      if (data.strategies) DB.set('strategies', data.strategies);
+      if (data.accounts) DB.set('accounts', data.accounts);
+      alert('Data imported successfully.');
+      updateStorageInfo();
+    } catch { alert('Invalid JSON file.'); }
+  };
+  reader.readAsText(file);
+}
+
+function clearData() {
+  if (!confirm('Delete ALL data? This is permanent.')) return;
+  ['backtests','journal','strategies','accounts','seeded'].forEach(k => localStorage.removeItem('tl_' + k));
+  alert('All data cleared.');
+  location.reload();
+}
+</script>
+</body>
+</html>
